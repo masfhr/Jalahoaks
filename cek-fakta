@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pemeriksa Fakta atau Hoaks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div>
+        <div class="bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8 w-full max-w-2xl transform transition-all">
+            <div class="text-center mb-6">
+                <h1 class="text-3xl font-bold text-orange-400">Paham AI: Olah Fakta</h1>
+                <p class="text-gray-400 mt-2">Pencarian Fakta Berbasis AI</p>
+            </div>
+
+            <!-- Input Section -->
+            <div class="space-y-4">
+                <label for="text-input" class="sr-only">Masukkan teks di sini</label>
+                <textarea id="text-input" class="w-full h-15 bg-gray-700 border-2 border-gray-600 rounded-lg p-4 text-white placeholder-gray-400 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition" placeholder="Ketik/tempel teks yang ingin dicek"></textarea>
+
+                <div class="flex flex-wrap justify-center items-center gap-4 mt-2">
+                    <button id="check-button" class="w-auto bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-6 rounded-lg transition-transform transform hover:scale-105 flex items-center justify-center shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                        Cek Fakta
+                    </button>
+                    <!-- Tombol Salin Hasil -->
+                    <button id="copy-button" class="hidden w-auto bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-transform transform hover:scale-105 flex items-center justify-center shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M7 9a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2V9z" />
+                            <path d="M5 3a2 2 0 00-2 2v6a2 2 0 002 2V5h6a2 2 0 00-2-2H5z" />
+                        </svg>
+                        Salin Hasil
+                    </button>
+                    <!-- Indicator Lights -->
+                    <div class="flex items-center gap-3 p-2 bg-gray-900/50 rounded-full">
+                        <div id="indicator-red" class="w-6 h-6 rounded-full bg-gray-600 transition-all duration-300" title="Hoaks"></div>
+                        <div id="indicator-yellow" class="w-6 h-6 rounded-full bg-gray-600 transition-all duration-300" title="Butuh Verifikasi Lanjutan"></div>
+                        <div id="indicator-green" class="w-6 h-6 rounded-full bg-gray-600 transition-all duration-300" title="Fakta"></div>
+                    </div>
+                    <!-- Indicator Label -->
+                    <div id="indicator-label" class="text-lg font-bold w-24 text-left transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div id="result-container" class="mt-8 p-6 bg-gray-700/50 rounded-lg border border-gray-600 min-h-1 transition-all duration-300">
+                <!-- Loader -->
+                <div id="loader" class="hidden flex flex-col items-center justify-center text-gray-400">
+                    <svg class="animate-spin h-8 w-8 text-orange-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p class="mt-3 text-lg">Menganalisis informasi...</p>
+                </div>
+                <!-- Content will be injected here -->
+                <p class="text-gray-500 text-center">Hasil cek fakta akan tampil di sini</p>
+            </div>
+        </div>
+
+        <footer class="text-center py-8 text-orange-400 font-bold text-sm">
+            <p>
+                Paham AI | <a href="https://s.id/pahamAI" target="_blank" rel="noopener noreferrer" class="hover:underline">s.id/pahamAI</a>
+            </p>
+            <p class="mt-1">
+                ICT Watch & Siberkreasi (CC BY-NC-SA) 2025
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const textInput = document.getElementById('text-input');
+        const checkButton = document.getElementById('check-button');
+        const copyButton = document.getElementById('copy-button');
+        const resultContainer = document.getElementById('result-container');
+        const loader = document.getElementById('loader');
+        const indicatorRed = document.getElementById('indicator-red');
+        const indicatorYellow = document.getElementById('indicator-yellow');
+        const indicatorGreen = document.getElementById('indicator-green');
+        const indicatorLabel = document.getElementById('indicator-label');
+
+        let currentResultText = ''; // Variable to store the raw result text
+
+        checkButton.addEventListener('click', handleFactCheck);
+        copyButton.addEventListener('click', copyResultToClipboard);
+
+        textInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                handleFactCheck();
+            }
+        });
+
+
+        async function handleFactCheck() {
+            const userInput = textInput.value.trim();
+            if (!userInput) {
+                resultContainer.innerHTML = '<p class="text-yellow-400 text-center">Silakan masukkan teks terlebih dahulu.</p>';
+                return;
+            }
+
+            loader.classList.remove('hidden');
+            resultContainer.innerHTML = '';
+            resultContainer.appendChild(loader);
+            resetIndicators();
+            copyButton.classList.add('hidden'); // Hide copy button on new check
+            currentResultText = ''; // Reset stored text
+
+            const trustedSources = [
+                "https://cekfakta.com/", "https://saberhoaks.jabarprov.go.id/v2/", "http://jalahoaks.jakarta.go.id/",
+                "https://www.komdigi.go.id/berita/berita-hoaks", "https://turnbackhoax.id/", "https://www.antaranews.com/jaringan-antara-cegah-hoax",
+                "https://infopublik.id/kategori/cek-fakta", "https://cekfakta.kompas.com/", "https://www.liputan6.com/cek-fakta",
+                "https://www.pikiran-rakyat.com/cek-fakta", "https://www.suara.com/cekfakta", "https://cekfakta.tempo.co/",
+                "https://www.medcom.id/cekfakta/"
+            ].join(', ');
+
+            const prompt = `Analisis secara kritis dan komprehensif teks berikut: "${userInput}". Gunakan pencarian Google untuk memverifikasi informasi dan temukan sumber yang kredibel. Prioritaskan analisis Anda berdasarkan sumber-sumber berikut: ${trustedSources}. Balas dengan format ini: Paragraf pertama harus langsung menyatakan kesimpulan FAKTA atau HOAKS. Paragraf-paragraf berikutnya harus berisi penjelasan naratif yang detail dalam bentuk teks biasa tanpa format markdown seperti tanda bintang (*) atau tebal. Di dalam penjelasan tersebut, Anda WAJIB menyebutkan sumber rujukan secara jelas dengan nama medianya (contoh: "Menurut Kompas.com...", "Verifikasi dari TurnBackHoax.id menunjukkan..."). Sebutkan minimal 3 media yang berbeda sebagai rujukan di dalam narasi. Jawaban Anda harus didasarkan pada hasil pencarian.`;
+
+            try {
+                const result = await callGeminiAPI(prompt);
+                displayResult(result);
+            } catch (error) {
+                console.error('API Call Error:', error);
+                displayResult({ error: 'Terjadi kesalahan saat menghubungi layanan. Silakan coba lagi.' });
+            } finally {
+                loader.classList.add('hidden');
+            }
+        }
+
+        async function callGeminiAPI(userQuery) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=`; // Key is handled by environment
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+            };
+
+            for (let i = 0; i < 3; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (!candidate?.content?.parts?.[0]?.text) throw new Error("Invalid API response structure.");
+
+                    const text = candidate.content.parts[0].text;
+                    const sources = candidate.groundingMetadata?.groundingAttributions
+                        ?.map(attr => ({ uri: attr.web?.uri, title: attr.web?.title }))
+                        .filter(source => source.uri && source.title) || [];
+
+                    return { text, sources };
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed: ${error.message}`);
+                    if (i === 2) throw error;
+                    await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, i))); // Exponential backoff
+                }
+            }
+        }
+
+        function resetIndicators() {
+            indicatorRed.className = 'w-6 h-6 rounded-full bg-gray-600 transition-all duration-300';
+            indicatorYellow.className = 'w-6 h-6 rounded-full bg-gray-600 transition-all duration-300';
+            indicatorGreen.className = 'w-6 h-6 rounded-full bg-gray-600 transition-all duration-300';
+            indicatorLabel.textContent = '';
+            indicatorLabel.className = 'text-lg font-bold w-24 text-left transition-all duration-300';
+        }
+
+        function displayResult(result) {
+            resultContainer.innerHTML = '';
+            resetIndicators();
+
+            let isYellowActive = false;
+
+            if (result.error) {
+                resultContainer.innerHTML = `<p class="text-red-400 text-center">${result.error}</p>`;
+                indicatorYellow.className = 'w-6 h-6 rounded-full bg-yellow-400 transition-all duration-300 shadow-lg shadow-yellow-400/50 scale-110';
+                indicatorLabel.textContent = 'BACA DULU';
+                indicatorLabel.className = 'text-lg font-bold w-24 text-left transition-all duration-300 text-yellow-400';
+                isYellowActive = true;
+                currentResultText = `BACA DULU\n${result.error}`; // Set text for copying
+                copyButton.classList.remove('hidden');
+                return;
+            }
+
+            copyButton.classList.remove('hidden'); // Show the copy button
+
+            const fullText = result.text.toUpperCase();
+            const firstLine = result.text.split('\n')[0].toUpperCase();
+            const isHoax = firstLine.includes('HOAKS');
+            const isFact = firstLine.includes('FAKTA');
+            const isAmbiguous = fullText.includes('NAMUN');
+
+            indicatorLabel.className = 'text-lg font-bold w-24 text-left transition-all duration-300';
+
+            if (isAmbiguous || (isHoax && isFact)) {
+                indicatorYellow.className = 'w-6 h-6 rounded-full bg-yellow-400 transition-all duration-300 shadow-lg shadow-yellow-400/50 scale-110';
+                indicatorLabel.textContent = 'BACA DULU';
+                indicatorLabel.classList.add('text-yellow-400');
+                isYellowActive = true;
+            } else if (isHoax) {
+                indicatorRed.className = 'w-6 h-6 rounded-full bg-red-500 transition-all duration-300 shadow-lg shadow-red-500/50 scale-110';
+                indicatorLabel.textContent = 'HOAKS';
+                indicatorLabel.classList.add('text-red-500');
+            } else if (isFact) {
+                indicatorGreen.className = 'w-6 h-6 rounded-full bg-green-500 transition-all duration-300 shadow-lg shadow-green-500/50 scale-110';
+                indicatorLabel.textContent = 'FAKTA';
+                indicatorLabel.classList.add('text-green-500');
+            } else {
+                indicatorYellow.className = 'w-6 h-6 rounded-full bg-yellow-400 transition-all duration-300 shadow-lg shadow-yellow-400/50 scale-110';
+                indicatorLabel.textContent = 'BACA DULU';
+                indicatorLabel.classList.add('text-yellow-400');
+                isYellowActive = true;
+            }
+
+            let modifiedText = result.text;
+            if (isYellowActive) {
+                const lines = result.text.split('\n');
+                lines[0] = 'BACA DULU'; // Ganti baris pertama menjadi BACA DULU
+                modifiedText = lines.join('\n');
+            }
+
+            currentResultText = modifiedText; // Simpan teks yang sudah dimodifikasi untuk disalin
+
+            const resultElement = document.createElement('div');
+            resultElement.className = 'prose prose-invert max-w-none text-gray-300';
+
+            let formattedText = modifiedText
+                .replace(/\*/g, '')
+                .replace(/(FAKTA|HOAKS|BACA DULU)/i, '<strong>$1</strong>') // Membuat BACA DULU juga tebal
+                .replace(/\n/g, '<br>');
+
+            let htmlContent = `<p>${formattedText}</p>`;
+            htmlContent += `<p class="mt-6">Untuk melengkapi informasi, silakan akses <a href="https://lawanhoaks.id" target="_blank" rel="noopener noreferrer" class="text-orange-400 hover:underline">https://lawanhoaks.id</a></p>`;
+
+            resultElement.innerHTML = htmlContent;
+            resultContainer.appendChild(resultElement);
+        }
+
+        function copyResultToClipboard() {
+            if (!currentResultText) return;
+
+            const fullTextToCopy = currentResultText + "\n\nUntuk melengkapi informasi, silakan akses https://lawanhoaks.id";
+
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = fullTextToCopy;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            tempTextArea.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand('copy');
+                const originalContent = copyButton.innerHTML;
+                copyButton.textContent = 'Disalin!';
+                setTimeout(() => {
+                    copyButton.innerHTML = originalContent;
+                }, 2000);
+            } catch (err) {
+                console.error('Gagal menyalin teks: ', err);
+                const originalContent = copyButton.innerHTML;
+                copyButton.textContent = 'Gagal';
+                setTimeout(() => {
+                    copyButton.innerHTML = originalContent;
+                }, 2000);
+            }
+
+            document.body.removeChild(tempTextArea);
+        }
+    </script>
+</body>
+</html>
+
+
+
+
