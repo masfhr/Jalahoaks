@@ -94,7 +94,7 @@
                             'd-none'=> !(\Auth::user()->hasRole('design') || !(Auth::user()->hasRole('admin') || Auth::user()->hasRole('kasie'))),
                             'menu-is-opening menu-open' => request()->is('admin/design-template-laporan*')])>
                             <a href="#" class="nav-link">
-                                <i class="nav-icon fas fa-newspaper"></i>
+                                <i class="nav-icon fas fa-image"></i>
                                 <p>
                                     Template Laporan Publish
                                     <i class="right fas fa-angle-left"></i>
@@ -228,6 +228,25 @@
                         </li> --}}
                     </ul>
                 </li>
+                <li class="nav-item menu-is-opening menu-open">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fas fa-th"></i>
+                        <p>
+                            Master Literasi
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview" style="font-size: 12px;">
+                        <li class="nav-item">
+                            <a href="{{ route('admin.literasi.index') }}"
+                                class="nav-link {{ request()->is('admin/literasi*') ? 'active' : ''}}">
+                                <i class="nav-icon fas fa-newspaper"></i>
+                                <p>Literasi <span class="badge badge-danger right">0</span>
+                                </p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
 
                 @role('admin')
                 <li class="nav-item">
@@ -301,7 +320,6 @@
                         <p>Profile</p>
                     </a>
                 </li>
-
             </ul>
         </nav>
     </div>

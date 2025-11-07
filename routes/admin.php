@@ -20,6 +20,7 @@ use App\Http\Controllers\LaporanHoaksController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\JawabanKlarifikasiController;
 use App\Http\Controllers\KesimpulanController;
+use App\Http\Controllers\LiterasiController;
 use App\Http\Controllers\MateriKontenController;
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(function () {
@@ -120,4 +121,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
             Route::get('detail/{url}/share-preview-choice-1/{id}', PreviewController::class)->name('detail.share.preview');
         });
     });
+
+    Route::resource('literasi', LiterasiController::class);
 });
